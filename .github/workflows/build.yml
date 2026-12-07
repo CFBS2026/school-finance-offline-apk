@@ -1,69 +1,78 @@
-name: Build CFBS Student Attendance APK
+name: Build High School MCQ Offline APK
 
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+      - master
     paths:
       - 'index.html'
-      - '.github/workflows/build-attendance-apk.yml'
+      - 'icon.png'
+      - '.github/workflows/build-mcq-apk.yml'
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Build Attendance APK
+    name: Build Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
 
     steps:
-      - name: Checkout Attendance Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify Dashboard
+      - name: Check HTML source
         shell: bash
         run: |
-          set -euo pipefail
-          test -s index.html
-          grep -qi '<html' index.html
-          echo "Dashboard verified."
+          set -e
+          if [ ! -s index.html ]; then
+            echo "::error::index.html မတွေ့ပါ။ Upgraded HTML ကို repository root ထဲမှာ index.html အမည်ဖြင့်ထားပါ။"
+            exit 1
+          fi
+          echo "HTML source found."
+          if grep -qi 'indexedDB' index.html; then
+            echo "IndexedDB code detected."
+          else
+            echo "::warning::IndexedDB စာသားမတွေ့ပါ။ App ထဲက database ကို စစ်ဆေးပါ။"
+          fi
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK Packages
-        shell: bash
+      - name: Install Android SDK packages
         run: |
-          set -euo pipefail
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-34" \
-            "build-tools;34.0.0"
           yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.2'
-          cache-disabled: true
-
-      - name: Generate Android Project
+      - name: Create Android WebView project
         shell: bash
         run: |
-          set -euo pipefail
+          set -e
 
-          mkdir -p android/app/src/main/assets
-          mkdir -p android/app/src/main/java/com/cfbs/attendance
+          mkdir -p app/src/main/assets
+          mkdir -p app/src/main/java/com/cfbs/highschoolmcq
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/drawable
 
-          cp index.html android/app/src/main/assets/index.html
+          cp index.html app/src/main/assets/index.html
 
-          cat > android/settings.gradle <<'EOF'
+          if [ -f icon.png ]; then
+            cp icon.png app/src/main/res/drawable/app_icon.png
+            ICON_LINE='android:icon="@drawable/app_icon"'
+          else
+            ICON_LINE=''
+          fi
+
+          cat > settings.gradle <<'SETTINGS_EOF'
           pluginManagement {
               repositories {
                   google()
@@ -71,7 +80,6 @@ jobs:
                   gradlePluginPortal()
               }
           }
-
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
@@ -79,41 +87,37 @@ jobs:
                   mavenCentral()
               }
           }
+          rootProject.name = "HighSchoolMCQOffline"
+          include(":app")
+          SETTINGS_EOF
 
-          rootProject.name = 'CFBS Student Attendance'
-          include ':app'
-          EOF
-
-          cat > android/build.gradle <<'EOF'
+          cat > build.gradle <<'ROOT_EOF'
           plugins {
-              id 'com.android.application' version '8.2.2' apply false
+              id 'com.android.application' version '8.6.1' apply false
           }
-          EOF
+          ROOT_EOF
 
-          cat > android/app/build.gradle <<'EOF'
+          cat > gradle.properties <<'PROP_EOF'
+          org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          PROP_EOF
+
+          cat > app/build.gradle <<'APP_EOF'
           plugins {
               id 'com.android.application'
           }
 
           android {
-              namespace 'com.cfbs.attendance'
-              compileSdk 34
+              namespace 'com.cfbs.highschoolmcq'
+              compileSdk 35
 
               defaultConfig {
-                  applicationId 'com.cfbs.attendance'
+                  applicationId 'com.cfbs.highschoolmcq'
                   minSdk 23
                   targetSdk 28
                   versionCode 1
                   versionName '1.0.0'
-              }
-
-              buildTypes {
-                  debug {
-                      minifyEnabled false
-                  }
-                  release {
-                      minifyEnabled false
-                  }
               }
 
               compileOptions {
@@ -121,63 +125,131 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
-          EOF
 
-          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
+          dependencies {
+              implementation 'androidx.webkit:webkit:1.12.1'
+          }
+          APP_EOF
+
+          cat > app/src/main/res/values/strings.xml <<'STRINGS_EOF'
+          <resources>
+              <string name="app_name">High School MCQ</string>
+          </resources>
+          STRINGS_EOF
+
+          cat > app/src/main/AndroidManifest.xml <<MANIFEST_EOF
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
                   android:allowBackup="true"
-                  android:label="CFBS Student Attendance"
-                  android:supportsRtl="true"
-                  android:usesCleartextTraffic="true"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
-
+                  android:label="@string/app_name"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:usesCleartextTraffic="false"
+                  android:hardwareAccelerated="true"
+                  $ICON_LINE>
                   <activity
                       android:name=".MainActivity"
+                      android:configChanges="orientation|screenSize|keyboardHidden"
                       android:exported="true">
-
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
-
                   </activity>
               </application>
           </manifest>
-          EOF
+          MANIFEST_EOF
 
-          cat > android/app/src/main/java/com/cfbs/attendance/MainActivity.java <<'EOF'
-          package com.cfbs.attendance;
+          cat > app/src/main/java/com/cfbs/highschoolmcq/MainActivity.java <<'JAVA_EOF'
+          package com.cfbs.highschoolmcq;
 
           import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
 
+          import androidx.webkit.WebViewAssetLoader;
+
           public class MainActivity extends Activity {
               private WebView webView;
+              private ValueCallback<Uri[]> filePathCallback;
+              private static final int FILE_CHOOSER_REQUEST = 1001;
+              private WebViewAssetLoader assetLoader;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
 
+                  assetLoader = new WebViewAssetLoader.Builder()
+                      .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                      .build();
+
                   webView = new WebView(this);
+                  setContentView(webView);
 
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
-                  settings.setAllowFileAccess(true);
+                  settings.setDatabaseEnabled(true);
+                  settings.setAllowFileAccess(false);
                   settings.setAllowContentAccess(true);
+                  settings.setSupportMultipleWindows(false);
+                  settings.setJavaScriptCanOpenWindowsAutomatically(false);
 
-                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public android.webkit.WebResourceResponse shouldInterceptRequest(
+                              WebView view, WebResourceRequest request) {
+                          return assetLoader.shouldInterceptRequest(request.getUrl());
+                      }
+                  });
 
-                  setContentView(webView);
-                  webView.loadUrl("file:///android_asset/index.html");
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(
+                              WebView view,
+                              ValueCallback<Uri[]> callback,
+                              FileChooserParams params) {
+                          if (filePathCallback != null) {
+                              filePathCallback.onReceiveValue(null);
+                          }
+                          filePathCallback = callback;
+
+                          Intent intent = params.createIntent();
+                          try {
+                              startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                              return true;
+                          } catch (Exception e) {
+                              filePathCallback = null;
+                              return false;
+                          }
+                      }
+                  });
+
+                  if (savedInstanceState == null) {
+                      webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+                  } else {
+                      webView.restoreState(savedInstanceState);
+                  }
+
               }
 
               @Override
-              @SuppressWarnings("deprecation")
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == FILE_CHOOSER_REQUEST && filePathCallback != null) {
+                      Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                      filePathCallback.onReceiveValue(results);
+                      filePathCallback = null;
+                  }
+              }
+
+              @Override
               public void onBackPressed() {
                   if (webView != null && webView.canGoBack()) {
                       webView.goBack();
@@ -185,30 +257,39 @@ jobs:
                       super.onBackPressed();
                   }
               }
+
+              @Override
+              protected void onSaveInstanceState(Bundle outState) {
+                  super.onSaveInstanceState(outState);
+                  if (webView != null) webView.saveState(outState);
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (webView != null) {
+                      webView.destroy();
+                      webView = null;
+                  }
+                  super.onDestroy();
+              }
           }
-          EOF
+          JAVA_EOF
 
-          cd android
+          # Fix a generated Java setter typo defensively before compiling.
+          sed -i 's/settings\\.set supportMultipleWindows(false);/settings.setSupportMultipleWindows(false);/' \
+            app/src/main/java/com/cfbs/highschoolmcq/MainActivity.java
 
-          gradle wrapper \
-            --gradle-version 8.2 \
-            --distribution-type bin
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
-          chmod +x gradlew
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
 
-      - name: Build Attendance APK
-        working-directory: android
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew --no-daemon --stacktrace assembleDebug
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          echo "APK build successful."
-
-      - name: Upload Attendance APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CFBS-Student-Attendance-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: High-School-MCQ-Offline-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
