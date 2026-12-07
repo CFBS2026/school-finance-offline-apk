@@ -1,102 +1,1188 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="my">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#193b63">
-<title>CHINDWIN FUTURE BRIGHT - Student Attendance</title>
-<style>
-:root{--navy:#193b63;--blue:#2463a6;--pale:#edf4fb;--ink:#172033;--line:#dbe4ef}
-*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:var(--ink);font:15px Arial,"Noto Sans Myanmar",sans-serif}
-header{background:linear-gradient(135deg,#193b63,#2878b9);color:#fff;padding:22px 12px;text-align:center}header h1{font-size:22px;margin:0}header p{margin:7px 0 0}
-main{max-width:1100px;margin:auto;padding:12px}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
-button{border:0;border-radius:8px;padding:10px 12px;font:inherit;font-weight:600;background:#e4edf8;color:var(--navy);cursor:pointer}nav button{min-height:48px}.active,.primary{background:var(--navy);color:#fff}.hidden{display:none!important}
-.card,.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:13px}.card h2{color:var(--navy);font-size:19px;margin:0 0 14px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.stat{text-align:center;margin:0;padding:12px 5px;font-size:13px;color:#fff;border:0;box-shadow:0 3px 8px #152b4517}.stat b{display:block;color:#fff;font-size:22px;margin-top:5px}.stats:not(.five) .stat:nth-child(1){background:linear-gradient(135deg,#2463a6,#3988d4)}.stats:not(.five) .stat:nth-child(2){background:linear-gradient(135deg,#16845b,#26b47b)}.stats:not(.five) .stat:nth-child(3){background:linear-gradient(135deg,#b83280,#e45b9c)}.stats.five{grid-template-columns:repeat(5,minmax(112px,1fr));gap:8px}.stats.five .stat:nth-child(1){background:linear-gradient(135deg,#2463a6,#3988d4)}.stats.five .stat:nth-child(2){background:linear-gradient(135deg,#16845b,#26b47b)}.stats.five .stat:nth-child(3){background:linear-gradient(135deg,#d94841,#f07856)}.stats.five .stat:nth-child(4){background:linear-gradient(135deg,#6b4cc5,#9575e8)}.stats.five .stat:nth-child(5){background:linear-gradient(135deg,#c47a13,#efa82e)}
-.row{display:flex;gap:9px;flex-wrap:wrap}.field{flex:1;min-width:135px;margin-bottom:10px}.field label{display:block;font-weight:bold;font-size:13px;margin-bottom:5px}
-input,select,textarea{width:100%;padding:10px;border:1px solid #cbd6e4;border-radius:8px;background:#fff;font:inherit;color:var(--ink)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
-.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:15px}table{border-collapse:collapse;width:100%;min-width:700px}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;white-space:nowrap}th{background:var(--pale);color:var(--navy)}
-.small{padding:6px;font-size:12px}.notice{background:#fff7df;border:1px solid #f0dfa4;padding:10px;border-radius:8px;font-size:13px;line-height:1.6;margin:10px 0}.muted{color:#65758b;font-size:13px}
-textarea{min-height:260px;line-height:1.6}.message{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#16385e;color:#fff;padding:12px;border-radius:9px;z-index:10}
-@media(max-width:620px){nav{grid-template-columns:repeat(2,1fr)}header h1{font-size:20px}main{padding:8px}.card{padding:10px}.stats.five{display:flex;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.stats.five .stat{flex:0 0 112px;scroll-snap-align:start}.stats:not(.five){grid-template-columns:repeat(3,minmax(0,1fr))}.stats:not(.five) .stat{font-size:12px}.stats:not(.five) .stat b{font-size:20px}}
-@media print{header,nav,.no-print,button,.notice{display:none!important}body,main{background:#fff;padding:0}.tab.hidden{display:none!important}.card{border:0}}
-</style></head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>အထက်တန်း ဘာသာတွဲ MCQ စစ်ဆေးရေး App (v8)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warn: #92400e;
+      --warn-bg: #fef3c7;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .app-container {
+      max-width: 940px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .track-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .track-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .track-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+
+    .chapter-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+    }
+
+    .chapter-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      background: #fafcff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chapter-subject {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .chapter-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .chapter-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .chapter-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .test-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .test-preset-btn {
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+      border: 1px solid #99f6e4;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .test-preset-btn:hover {
+      background: #ccfbf1;
+    }
+
+    .status-alert {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .status-alert.empty {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .session-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .badge-accent {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .timer-badge {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .question-text {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .sub-lang {
+      display: block;
+      font-weight: 500;
+      color: #334155;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      text-align: left;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.12s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .explanation-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+    }
+
+    .session-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 10px;
+    }
+
+    .q-nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .q-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-dot.current {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .q-dot.answered {
+      border-color: #93c5fd;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .result-summary {
+      text-align: center;
+      padding: 10px 0 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .review-item.is-correct {
+      border-left: 4px solid var(--success);
+    }
+
+    .review-item.is-wrong {
+      border-left: 4px solid var(--danger);
+    }
+
+    .toast {
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .history-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafcff;
+      font-size: 0.88rem;
+    }
+
+    .note-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
 <body>
-<header><h1>CHINDWIN FUTURE BRIGHT SCHOOL</h1><p>STUDENT ATTENDANCE DASHBOARD</p><p>Budalin Township</p></header>
-<main>
-<nav class="no-print">
-<button class="active" data-tab="students">ကျောင်းသားစာရင်း</button><button data-tab="attendance">နေ့စဉ်တက်ရောက်မှု</button><button data-tab="monthly">လစဉ်အစီရင်ခံစာ</button><button data-tab="principal">ကျောင်းအုပ်အစီရင်ခံစာ</button>
-</nav>
-<section id="students" class="tab">
-<div class="stats">
-<div class="stat">လက်ရှိကျောင်းသား<b id="totalStudents">0</b></div><div class="stat">ကျား<b id="totalBoys">0</b></div><div class="stat">မ<b id="totalGirls">0</b></div>
-</div>
-<div class="card"><h2>ကျောင်းသားစာရင်း</h2><div class="row">
-<div class="field"><label>အတန်း</label><select id="studentClass"></select></div><div class="field"><label>အမည် / ကျောင်းဝင်အမှတ် ရှာရန်</label><input id="studentSearch" placeholder="ရှာရန်..."></div></div>
-<div class="actions no-print"><button class="primary" id="showStudentForm">＋ ကျောင်းသားအသစ်ထည့်ရန်</button><button id="backupButton">Backup သိမ်းရန်</button><button id="chooseRestore">Backup ပြန်ထည့်ရန်</button><input class="hidden" type="file" id="restoreFile" accept=".json,application/json"></div>
-<div id="studentFormBox" class="card hidden"><h2 id="studentFormTitle">ကျောင်းသားအချက်အလက်</h2><form id="studentForm"><input type="hidden" id="editStudentId">
-<div class="row"><div class="field"><label>ကျောင်းဝင်အမှတ် *</label><input id="sid" required></div><div class="field"><label>ကျောင်းသားအမည် *</label><input id="sname" required></div><div class="field"><label>မွေးသက္ကရာဇ် *</label><input id="sdob" type="date" required></div><div class="field"><label>မိဘအမည် *</label><input id="sparent" required></div><div class="field"><label>ကျား / မ *</label><select id="sgender"><option value="ကျား">ကျား</option><option value="မ">မ</option></select></div><div class="field"><label>ဖုန်း</label><input id="sphone" inputmode="tel"></div><div class="field"><label>လိပ်စာ</label><input id="saddress"></div><div class="field"><label>အခြေအနေ</label><select id="sactive"><option value="yes">လက်ရှိတက်ရောက်</option><option value="no">ကျောင်းမှထွက် / ယာယီမရှိ</option></select></div></div>
-<div class="actions"><button class="primary" type="submit">သိမ်းမည်</button><button type="button" id="cancelStudentForm">မလုပ်တော့ပါ</button></div></form></div>
-<div class="tablewrap"><table><thead><tr><th>စဉ်</th><th>ကျောင်းဝင်အမှတ်</th><th>အမည်</th><th>ကျား/မ</th><th>မွေးသက္ကရာဇ်</th><th>မိဘအမည်</th><th>ဖုန်း</th><th>လိပ်စာ</th><th>အခြေအနေ</th><th class="no-print">လုပ်ဆောင်ချက်</th></tr></thead><tbody id="studentRows"></tbody></table></div>
-</div></section>
-<section id="attendance" class="tab hidden"><div class="card"><h2>နေ့စဉ်တက်ရောက်မှု</h2>
-<div class="row"><div class="field"><label>အတန်း</label><select id="attClass"></select></div><div class="field"><label>ရက်စွဲ</label><input id="attDate" type="date"></div><div class="field"><label>ကျောင်းသားရှာရန်</label><input id="attSearch" placeholder="အမည် / ကျောင်းဝင်အမှတ်"></div></div>
-<div class="stats five"><div class="stat">ကျောင်းသားစုစုပေါင်း<b id="attTotal">0</b></div><div class="stat">တက်<b id="attPresent">0</b></div><div class="stat">ပျက်<b id="attAbsent">0</b></div><div class="stat">တက်%<b id="attPresentPct">0%</b></div><div class="stat">ပျက်%<b id="attAbsentPct">0%</b></div></div>
-<p id="attStatusMessage" class="notice">တက်ရောက်မှုကို သတ်မှတ်ပါ။</p>
-<div class="tablewrap"><table><thead><tr><th>စဉ်</th><th>ကျောင်းဝင်အမှတ်</th><th>အမည်</th><th>တက်ရောက်မှု (တက်/ပျက်/ခွင့်/ခွင့်မဲ့/နောက်ကျ)</th></tr></thead><tbody id="attendanceInputRows"></tbody></table></div>
-<div class="actions no-print"><button class="primary" id="saveAttendance">တက်ရောက်မှု သိမ်းရန်</button><button id="markAllPresent" style="background:#28a745;color:#fff">အားလုံးတက်</button><button id="markAllAbsent" style="background:#dc3545;color:#fff">အားလုံးပျက်</button><button id="printAttendance">ပုံနှိပ် / PDF</button></div>
-<h3 style="color:var(--navy)">နေ့စဉ်တက်ရောက်မှု စာရင်းရလဒ်</h3><div class="tablewrap"><table><thead><tr><th>စဉ်</th><th>ကျောင်းဝင်အမှတ်</th><th>အမည်</th><th>တက်</th><th>ပျက်</th><th>ခွင့်</th><th>ခွင့်မဲ့</th><th>နောက်ကျ</th><th>တက်%</th><th>ပျက်%</th></tr></thead><tbody id="attendanceResultRows"></tbody><tfoot id="attendanceFoot"></tfoot></table></div>
-</div></section>
-<section id="monthly" class="tab hidden"><div class="card"><h2>လစဉ်အစီရင်ခံစာ</h2><div class="row"><div class="field"><label>အတန်း</label><select id="monthClass"></select></div><div class="field"><label>လ</label><input id="monthValue" type="month"></div></div>
-<div class="stats five"><div class="stat">ကျောင်းသားစုစုပေါင်း<b id="mStudents">0</b></div><div class="stat">တက်<b id="mPresent">0</b></div><div class="stat">ပျက်<b id="mAbsent">0</b></div><div class="stat">တက်%<b id="mPresentPct">0%</b></div><div class="stat">ပျက်%<b id="mAbsentPct">0%</b></div></div>
-<div class="tablewrap"><table><thead><tr><th>စဉ်</th><th>ကျောင်းဝင်အမှတ်</th><th>အမည်</th><th>ကျား/မ</th><th>တက်</th><th>ပျက်</th><th>ခွင့်</th><th>ခွင့်မဲ့</th><th>နောက်ကျ</th><th>တက်%</th><th>ပျက်%</th></tr></thead><tbody id="monthlyRows"></tbody><tfoot id="monthlyFoot"></tfoot></table></div><div class="actions no-print"><button class="primary" id="printMonthly">ပုံနှိပ် / PDF သိမ်းရန်</button></div></div></section>
-<section id="principal" class="tab hidden"><div class="card"><h2>ကျောင်းအုပ်အစီရင်ခံစာ</h2><div class="row"><div class="field"><label>အတန်း</label><select id="principalClass"></select></div><div class="field"><label>ရက်စွဲ</label><input id="principalDate" type="date"></div></div><p class="notice">တက်ရောက်သူအရေအတွက်နှင့် ပျက်ကွက်သူစာရင်းကို ဖော်ပြမည်။</p><div class="actions no-print"><button class="primary" id="generatePrincipal">အစီရင်ခံစာ ပြုလုပ်ရန်</button><button id="copyPrincipal">စာသားကူးရန်</button><button id="sharePrincipal">မျှဝေရန်</button></div><textarea id="principalOutput" placeholder="အစီရင်ခံစာကို ဤနေရာတွင် ပြသမည်။" readonly></textarea></div></section>
-<div class="notice no-print"><b>သတိပြုရန်:</b> ပထမဆုံးစမ်းသုံးရန် ကျောင်းသားစာရင်းထဲမှာ ကျောင်းသားအနည်းငယ်ထည့်ပါ။ Backup ကို ပုံမှန်သိမ်းထားပါ။</div>
-</main><div id="message" class="message hidden"></div>
-<script>
-'use strict';
-const $=id=>document.getElementById(id),CLASSES=['KG',...Array.from({length:12},(_,i)=>'Grade '+(i+1))],STATUSES=['တက်','ပျက်','ခွင့်','ခွင့်မဲ့','နောက်ကျ'],KEY='CFBS_CLASS_TEACHER_ATTENDANCE_V1';
-let db={students:[],attendance:{}};
-function makeId(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function monthNow(){return today().slice(0,7)}
-function msg(t){$('message').textContent=t;$('message').classList.remove('hidden');setTimeout(()=>$('message').classList.add('hidden'),2600)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){alert('ဒေတာသိမ်းမရပါ။ Storage နေရာလွတ်ကို စစ်ပါ။');return false}}
-function load(){try{let x=localStorage.getItem(KEY);if(x){x=JSON.parse(x);if(Array.isArray(x.students)&&x.attendance)db=x}}catch(e){alert('သိမ်းထားသောဒေတာကို ဖတ်မရပါ။ Backup ရှိပါက ပြန်ထည့်ပါ။')}}
-function fill(){['studentClass','attClass','monthClass','principalClass'].forEach(id=>$(id).innerHTML=CLASSES.map(c=>'<option>'+c+'</option>').join(''))}
-function people(cls,active=false){let list=db.students.filter(s=>s.className===cls&&(!active||s.active));let boys=list.filter(s=>s.gender==='ကျား').sort((a,b)=>a.sid.localeCompare(b.sid,undefined,{numeric:true}));let girls=list.filter(s=>s.gender==='မ').sort((a,b)=>a.sid.localeCompare(b.sid,undefined,{numeric:true}));return [...boys,...girls]}
-function key(c,d){return c+'|'+d}function record(c,d){return db.attendance[key(c,d)]||{}}function counts(r){let x={'တက်':0,'ပျက်':0,'ခွင့်':0,'ခွင့်မဲ့':0,'နောက်ကျ':0};Object.values(r||{}).forEach(s=>{if(s in x)x[s]++});return x}
-function tab(n){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==n));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===n));if(n==='students')renderStudents();if(n==='attendance')renderAtt();if(n==='monthly')renderMonth()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
-function renderStudents(){let cls=$('studentClass').value,q=$('studentSearch').value.trim().toLowerCase(),all=people(cls),active=all.filter(s=>s.active),list=all.filter(s=>s.name.toLowerCase().includes(q)||s.sid.toLowerCase().includes(q));
-$('totalStudents').textContent=active.length;$('totalBoys').textContent=active.filter(s=>s.gender==='ကျား').length;$('totalGirls').textContent=active.filter(s=>s.gender==='မ').length;
-$('studentRows').innerHTML=list.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(s.sid)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.gender)+'</td><td>'+esc(s.dob)+'</td><td>'+esc(s.parent)+'</td><td>'+esc(s.phone||'-')+'</td><td>'+esc(s.address||'-')+'</td><td>'+(s.active?'လက်ရှိတက်ရောက်':'ကျောင်းမှထွက် / ယာယီမရှိ')+'</td><td class="no-print"><button class="small primary" data-edit="'+esc(s.id)+'">ပြင်ရန်</button> <button class="small" data-toggle="'+esc(s.id)+'">'+(s.active?'ကျောင်းမှထွက်':'ပြန်တက်')+'</button></td></tr>').join('')||'<tr><td colspan="10">စာရင်းမရှိသေးပါ။</td></tr>'}
-$('studentClass').onchange=renderStudents;$('studentSearch').oninput=renderStudents;
-$('showStudentForm').onclick=()=>{$('studentForm').reset();$('editStudentId').value='';$('sactive').value='yes';$('studentFormBox').classList.remove('hidden')};$('cancelStudentForm').onclick=()=>$('studentFormBox').classList.add('hidden');
-$('studentForm').onsubmit=e=>{e.preventDefault();let id=$('editStudentId').value,sid=$('sid').value.trim(),name=$('sname').value.trim();if(db.students.some(s=>s.sid.toLowerCase()===sid.toLowerCase()&&s.id!==id)){alert('ဤကျောင်းဝင်အမှတ်ကို အသုံးပြုပြီးသားဖြစ်သည်။');return}let old=db.students.find(s=>s.id===id),s={id:id||makeId(),sid,name,dob:$('sdob').value,parent:$('sparent').value.trim(),gender:$('sgender').value,phone:$('sphone').value.trim(),address:$('saddress').value.trim(),className:old?old.className:$('studentClass').value,active:$('sactive').value==='yes',createdAt:old?old.createdAt:new Date().toISOString()};if(old)Object.assign(old,s);else db.students.push(s);if(save()){$('studentFormBox').classList.add('hidden');renderStudents();renderAtt();renderMonth();msg('ကျောင်းသားအချက်အလက် သိမ်းပြီးပါပြီ။')}};
-$('studentRows').onclick=e=>{let ed=e.target.closest('[data-edit]'),tg=e.target.closest('[data-toggle]');if(ed){let s=db.students.find(x=>x.id===ed.dataset.edit);$('studentClass').value=s.className;$('editStudentId').value=s.id;['sid','sname','sdob','sparent','sgender','sphone','saddress'].forEach((id,i)=>$(id).value=[s.sid,s.name,s.dob,s.parent,s.gender,s.phone||'',s.address||''][i]);$('sactive').value=s.active?'yes':'no';$('studentFormBox').classList.remove('hidden');scrollTo(0,0)}if(tg){let s=db.students.find(x=>x.id===tg.dataset.toggle);s.active=!s.active;if(save()){renderStudents();renderAtt();renderMonth()}}};
-function renderAtt(){let cls=$('attClass').value,date=$('attDate').value,q=$('attSearch').value.trim().toLowerCase(),ss=people(cls,true),r=record(cls,date),c=counts(r);
-$('attTotal').textContent=ss.length;$('attPresent').textContent=c['တက်'];$('attAbsent').textContent=c['ပျက်'];$('attPresentPct').textContent=ss.length?(c['တက်']/ss.length*100).toFixed(1)+'%':'0%';$('attAbsentPct').textContent=ss.length?(c['ပျက်']/ss.length*100).toFixed(1)+'%':'0%';
-let missing=ss.filter(s=>!STATUSES.includes(r[s.id])).length;$('attStatusMessage').textContent=missing?'သတ်မှတ်ရန်ကျန်ရှိသူ '+missing+' ဦးရှိသည်။':'အားလုံးကို သတ်မှတ်ပြီးပါပြီ။';
-$('attendanceInputRows').innerHTML=ss.map((s,i)=>{let st=r[s.id]||'',hide=!s.name.toLowerCase().includes(q)&&!s.sid.toLowerCase().includes(q);return '<tr style="'+(hide?'display:none':'')+'"><td>'+(i+1)+'</td><td>'+esc(s.sid)+'</td><td>'+esc(s.name)+'</td><td><select data-status="'+esc(s.id)+'"><option value="">ရွေးပါ</option>'+STATUSES.map(o=>'<option value="'+o+'" '+(st===o?'selected':'')+'>'+o+'</option>').join('')+'</select></td></tr>'}).join('')||'<tr><td colspan="4">ကျောင်းသားမရှိသေးပါ။</td></tr>';
-$('attendanceResultRows').innerHTML=ss.map((s,i)=>{let st=r[s.id]||'',hide=!s.name.toLowerCase().includes(q)&&!s.sid.toLowerCase().includes(q);return '<tr style="'+(hide?'display:none':'')+'"><td>'+(i+1)+'</td><td>'+esc(s.sid)+'</td><td>'+esc(s.name)+'</td>'+['တက်','ပျက်','ခွင့်','ခွင့်မဲ့','နောက်ကျ'].map(o=>'<td>'+(st===o?1:0)+'</td>').join('')+'<td>'+(st==='တက်'?'100%':'0%')+'</td><td>'+(st==='ပျက်'?'100%':'0%')+'</td></tr>'}).join('')||'<tr><td colspan="10">ကျောင်းသားမရှိသေးပါ။</td></tr>';
-$('attendanceFoot').innerHTML='<tr><td colspan="3">စုစုပေါင်း</td>'+STATUSES.map(o=>'<td>'+c[o]+'</td>').join('')+'<td>'+$('attPresentPct').textContent+'</td><td>'+$('attAbsentPct').textContent+'</td></tr>'}
-$('attClass').onchange=renderAtt;$('attDate').onchange=renderAtt;$('attSearch').oninput=renderAtt;
-function setAll(status){let cls=$('attClass').value,date=$('attDate').value;if(!date){alert('ရက်စွဲရွေးပါ။');return}let ss=people(cls,true);if(!ss.length){alert('ကျောင်းသားမရှိပါ။');return}let r={...record(cls,date)};ss.forEach(s=>r[s.id]=status);db.attendance[key(cls,date)]=r;if(save()){renderAtt();msg('တက်ရောက်မှုကို သိမ်းပြီးပါပြီ။')}}
-$('markAllPresent').onclick=()=>setAll('တက်');$('markAllAbsent').onclick=()=>setAll('ပျက်');
-$('attendanceInputRows').onchange=e=>{let sel=e.target.closest('[data-status]');if(!sel)return;let cls=$('attClass').value,date=$('attDate').value;if(!date){alert('ရက်စွဲရွေးပါ။');return}let r={...record(cls,date)};if(sel.value)r[sel.dataset.status]=sel.value;else delete r[sel.dataset.status];db.attendance[key(cls,date)]=r;if(save()){renderAtt();msg('တက်ရောက်မှု သိမ်းပြီးပါပြီ။')}};
-$('saveAttendance').onclick=()=>{let cls=$('attClass').value,date=$('attDate').value,ss=people(cls,true),r=record(cls,date);if(!date){alert('ရက်စွဲရွေးပါ။');return}if(ss.some(s=>!STATUSES.includes(r[s.id]))){alert('ကျောင်းသားအားလုံး၏ တက်ရောက်မှုကို သတ်မှတ်ပါ။');return}if(save()){renderAtt();msg('တက်ရောက်မှု သိမ်းပြီးပါပြီ။')}};$('printAttendance').onclick=()=>print();
-function renderMonth(){let cls=$('monthClass').value,m=$('monthValue').value,ss=people(cls,true),tot=counts({}),per={},days=new Set();ss.forEach(s=>per[s.id]=counts({}));
-Object.entries(db.attendance).forEach(([k,r])=>{if(!k.startsWith(cls+'|'))return;let d=k.slice(cls.length+1);if(!d.startsWith(m+'-'))return;if(!ss.some(s=>STATUSES.includes(r[s.id])))return;days.add(d);ss.forEach(s=>{let st=r[s.id];if(STATUSES.includes(st)){tot[st]++;per[s.id][st]++}})});
-let denom=ss.length*days.size,pp=denom?(tot['တက်']/denom*100).toFixed(1)+'%':'0%',ap=denom?(tot['ပျက်']/denom*100).toFixed(1)+'%':'0%';$('mStudents').textContent=ss.length;$('mPresent').textContent=tot['တက်'];$('mAbsent').textContent=tot['ပျက်'];$('mPresentPct').textContent=pp;$('mAbsentPct').textContent=ap;
-$('monthlyRows').innerHTML=ss.map((s,i)=>{let x=per[s.id],den=days.size;return '<tr><td>'+(i+1)+'</td><td>'+esc(s.sid)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.gender)+'</td>'+STATUSES.map(o=>'<td>'+x[o]+'</td>').join('')+'<td>'+(den?(x['တက်']/den*100).toFixed(1)+'%':'0%')+'</td><td>'+(den?(x['ပျက်']/den*100).toFixed(1)+'%':'0%')+'</td></tr>'}).join('')||'<tr><td colspan="11">ကျောင်းသားမရှိသေးပါ။</td></tr>';
-$('monthlyFoot').innerHTML='<tr><td colspan="4">စုစုပေါင်း</td>'+STATUSES.map(o=>'<td>'+tot[o]+'</td>').join('')+'<td>'+pp+'</td><td>'+ap+'</td></tr>'}
-$('monthClass').onchange=renderMonth;$('monthValue').onchange=renderMonth;$('printMonthly').onclick=()=>print();
-$('generatePrincipal').onclick=()=>{let cls=$('principalClass').value,date=$('principalDate').value,ss=people(cls,true),r=record(cls,date);if(!date){alert('ရက်စွဲရွေးပါ။');return}if(!ss.length){alert('ကျောင်းသားမရှိသေးပါ။');return}if(ss.some(s=>!STATUSES.includes(r[s.id]))){alert('နေ့စဉ်တက်ရောက်မှုကို အားလုံးသတ်မှတ်ပြီး သိမ်းပါ။');return}let d=date.split('-'),absent=ss.filter(s=>r[s.id]==='ပျက်'),lines=['CHINDWIN FUTURE BRIGHT SCHOOL','နေ့စဉ်တက်ရောက်မှုအစီရင်ခံစာ','ရက်စွဲ='+d[2]+'/'+d[1]+'/'+d[0],'အတန်း='+cls,'စာရင်းရှိ='+ss.length,'ပျက်ကွက်ကျောင်းသား='];lines.push(...(absent.length?absent.map(s=>s.name):['မရှိပါ']));$('principalOutput').value=lines.join('\n')};
-$('copyPrincipal').onclick=async()=>{let v=$('principalOutput').value;if(!v){alert('အစီရင်ခံစာကို အရင်ပြုလုပ်ပါ။');return}try{await navigator.clipboard.writeText(v);msg('စာသားကူးယူပြီးပါပြီ။')}catch(e){$('principalOutput').select();document.execCommand('copy');msg('စာသားကူးယူပြီးပါပြီ။')}};
-$('sharePrincipal').onclick=async()=>{let v=$('principalOutput').value;if(!v){alert('အစီရင်ခံစာကို အရင်ပြုလုပ်ပါ။');return}if(navigator.share){try{await navigator.share({title:'CHINDWIN FUTURE BRIGHT',text:v})}catch(e){}}else{$('principalOutput').select();document.execCommand('copy');alert('စာသားကူးယူထားပါသည်။ Messenger တွင် Paste လုပ်ပါ။')}};
-$('backupButton').onclick=()=>{let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CFBS-Backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('chooseRestore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=()=>{let f=$('restoreFile').files[0];if(!f)return;if(!confirm('လက်ရှိအချက်အလက်များကို Backup ဖြင့် အစားထိုးမည်။ ဆက်လုပ်မလား။'))return;let rd=new FileReader();rd.onload=()=>{try{let x=JSON.parse(rd.result);if(!Array.isArray(x.students)||!x.attendance)throw Error();db=x;if(save()){renderStudents();renderAtt();renderMonth();msg('Backup ပြန်ထည့်ပြီးပါပြီ။')}}catch(e){alert('Backup ဖိုင် မမှန်ပါ။')}};rd.readAsText(f)};
-function init(){load();fill();$('attDate').value=today();$('principalDate').value=today();$('monthValue').value=monthNow();renderStudents();renderAtt();renderMonth()}init();
-</script></body></html>
+  <div class="app-container">
+    <header>
+      <div>
+        <h1>အထက်တန်း ဘာသာတွဲ MCQ စစ်ဆေးရေး App</h1>
+        <p>အတွဲ (၁) • အတွဲ (၂) • အခန်းဆုံးစစ်ဆေးမှု (၂၅ ပုဒ် = ၃၀ မိနစ် • ၅၀ ပုဒ် = ၆၀ မိနစ်)</p>
+      </div>
+      <div class="header-actions">
+        <div class="lang-group" role="group" aria-label="Language Mode">
+          <button class="lang-btn active" data-lang="both" type="button">မြန်မာ + EN</button>
+          <button class="lang-btn" data-lang="my" type="button">မြန်မာ</button>
+          <button class="lang-btn" data-lang="en" type="button">English</button>
+        </div>
+        <label class="btn btn-primary" style="margin:0;">
+          JSON Import
+          <input type="file" id="jsonFileInput" accept=".json,application/json" multiple hidden />
+        </label>
+        <button class="btn" id="exportJsonBtn" type="button">JSON Export</button>
+      </div>
+    </header>
+
+    <div id="toastMsg" class="toast hidden"></div>
+
+    <!-- HOME SCREEN -->
+    <section id="homeScreen" class="card">
+      <div class="note-box">
+        <strong>အခန်းဆုံးစစ်ဆေးမှု စည်းမျဉ်း:</strong> မေးခွန်းမထည့်ရသေးလျှင် <strong>မေးခွန်းမထည့်ရသေးကြောင်း</strong> အသိပေးမည်ဖြစ်ပြီး၊ မေးခွန်းအရေအတွက် မပြည့်သေးလျှင်လည်း (ဥပမာ - ၂၅ ပုဒ် / ၅၀ ပုဒ် မပြည့်သေးပါက) <strong>မပြည့်သေးကြောင်း ဖြေလို့မရကြောင်း</strong> ပြောပြပေးပါမည်။
+      </div>
+
+      <!-- TRACK SELECTION ONLY -->
+      <div class="section-title">ဘာသာတွဲ ရွေးချယ်ရန်</div>
+      <div class="track-buttons" id="trackButtons">
+        <button class="track-btn active" data-track="track1" type="button">အတွဲ ၁</button>
+        <button class="track-btn" data-track="track2" type="button">အတွဲ ၂</button>
+      </div>
+
+      <!-- SUBJECT & CHAPTER DROPDOWNS (AUTO-UPDATED BY TRACK) -->
+      <div class="filters">
+        <div>
+          <label for="subjectSelect">ဘာသာရပ် (Subject)</label>
+          <select id="subjectSelect"></select>
+        </div>
+        <div>
+          <label for="chapterSelect">အခန်း (Chapter)</label>
+          <select id="chapterSelect"></select>
+        </div>
+      </div>
+
+      <div id="chapterList" class="chapter-list"></div>
+
+      <!-- EXAM HISTORY -->
+      <div style="margin-top:22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div class="section-title" style="margin:0;">အခန်းဆုံးစစ်ဆေးမှု မှတ်တမ်းများ</div>
+          <button class="btn btn-danger-soft" id="clearHistoryBtn" type="button" style="padding:6px 10px; font-size:0.8rem;">မှတ်တမ်းရှင်းရန်</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- SESSION SCREEN -->
+    <section id="sessionScreen" class="card hidden">
+      <div class="session-top">
+        <div>
+          <span class="badge" id="modeBadge">Practice</span>
+          <span class="chapter-meta" id="progressText" style="display:inline; margin-left:8px;">မေးခွန်း ၁ / ၁</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="badge timer-badge hidden" id="timerBadge">30:00</span>
+          <button class="btn" id="exitSessionBtn" type="button">ထွက်ရန်</button>
+        </div>
+      </div>
+
+      <div id="qNavStrip" class="q-nav-strip hidden"></div>
+      <div class="chapter-meta" id="currentTopicLabel" style="margin-bottom:8px;"></div>
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="explanation-box hidden" id="explanationBox"></div>
+
+      <div class="session-footer">
+        <button class="btn" id="prevBtn" type="button">ရှေ့မေးခွန်း</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-accent hidden" id="submitExamBtn" type="button">စစ်ဆေးမှု အပ်မည်</button>
+          <button class="btn btn-primary" id="nextBtn" type="button">နောက်မေးခွန်း</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card hidden">
+      <div class="result-summary">
+        <span class="badge" id="resultModeBadge">ရလဒ် အကျဉ်းချုပ်</span>
+        <div class="score-big" id="scoreText">0 / 0</div>
+        <p id="resultSubText"></p>
+      </div>
+
+      <div id="reviewContainer"></div>
+
+      <div class="session-footer">
+        <button class="btn btn-primary" id="backHomeBtn" type="button">မူလစာမျက်နှာသို့ ပြန်သွားရန်</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TRACKS = {
+      track1: {
+        name: "အတွဲ ၁",
+        subjects: ["မြန်မာ", "အင်္ဂလိပ်", "သင်္ချာ", "ဓာတုဗေဒ", "ရူပဗေဒ", "ဇီဝဗေဒ"]
+      },
+      track2: {
+        name: "အတွဲ ၂",
+        subjects: ["မြန်မာ", "အင်္ဂလိပ်", "သင်္ချာ", "ဓာတုဗေဒ", "ရူပဗေဒ", "ဘောဂဗေဒ"]
+      }
+    };
+
+    const CANONICAL_SUBJECTS = ["မြန်မာ", "အင်္ဂလိပ်", "သင်္ချာ", "ဓာတုဗေဒ", "ရူပဗေဒ", "ဇီဝဗေဒ", "ဘောဂဗေဒ"];
+
+    function normalizeSubject(raw) {
+      const s = String(raw || "").trim().toLowerCase();
+      if (!s) return "ဇီဝဗေဒ";
+      if (s.includes("မြန်မာ") || s.includes("myanmar") || s.includes("burmese")) return "မြန်မာ";
+      if (s.includes("အင်္ဂလိပ်") || s.includes("english") || s === "eng") return "အင်္ဂလိပ်";
+      if (s.includes("သင်္ချာ") || s.includes("math") || s.includes("mathematics")) return "သင်္ချာ";
+      if (s.includes("ဓာတု") || s.includes("chem")) return "ဓာတုဗေဒ";
+      if (s.includes("ရူပ") || s.includes("phys")) return "ရူပဗေဒ";
+      if (s.includes("ဇီဝ") || s.includes("bio") || s.includes("zoology") || s.includes("botany")) return "ဇီဝဗေဒ";
+      if (s.includes("ဘောဂ") || s.includes("econ")) return "ဘောဂဗေဒ";
+      return CANONICAL_SUBJECTS.includes(raw.trim()) ? raw.trim() : "ဇီဝဗေဒ";
+    }
+
+    const DEFAULT_CHAPTERS = [
+      {
+        subject: "ဇီဝဗေဒ",
+        chapter: "Chapter 1: Cell Structure & Transport",
+        questions: [
+          {
+            id: "bio-ch1-1",
+            question: {
+              my: "ရေမော်လီကျူးများသည် ရေစွမ်းအင်မြင့်ရာမှ နိမ့်ရာသို့ ရွေးချယ်စိမ့်ဝင်နိုင်သော အမြှေးပါးကို ဖြတ်၍ ရွေ့လျားသည့် ဖြစ်စဉ်မှာ အဘယ်နည်း။",
+              en: "Which process moves water molecules from higher to lower water potential across a selectively permeable membrane?"
+            },
+            options: [
+              { my: "စွမ်းအင်သုံး သယ်ယူပို့ဆောင်ခြင်း (Active transport)", en: "Active transport" },
+              { my: "အော့စ်မိုးစစ် (Osmosis)", en: "Osmosis" },
+              { my: "ပျံ့နှံ့ခြင်း (Diffusion)", en: "Diffusion" },
+              { my: "မျိုသွင်းခြင်း (Endocytosis)", en: "Endocytosis" }
+            ],
+            answer: 1,
+            explanation: {
+              my: "အော့စ်မိုးစစ် (Osmosis) သည် ရေမော်လီကျူးများ ရွေးချယ်စိမ့်ဝင်နိုင်သော အမြှေးပါးကို ဖြတ်သန်းရွေ့လျားခြင်း ဖြစ်သည်။",
+              en: "Osmosis is the net movement of water molecules across a selectively permeable membrane down a water potential gradient."
+            }
+          }
+        ]
+      }
+    ];
+
+    const CHAPTERS_KEY = "mcq_v8_chapters";
+    const PROGRESS_KEY = "mcq_v8_progress";
+    const HISTORY_KEY = "mcq_v8_history";
+
+    let rawChapters = JSON.parse(localStorage.getItem(CHAPTERS_KEY) || "null") || DEFAULT_CHAPTERS;
+    let chaptersData = rawChapters.map(c => ({
+      ...c,
+      subject: normalizeSubject(c.subject),
+      questions: Array.isArray(c.questions) ? c.questions : []
+    }));
+    let progressData = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
+    let examHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+
+    let currentTrack = "track1";
+    let langMode = "both";
+
+    const trackButtonsEl = document.getElementById("trackButtons");
+    const subjectSelect = document.getElementById("subjectSelect");
+    const chapterSelect = document.getElementById("chapterSelect");
+    const chapterListEl = document.getElementById("chapterList");
+    const historyListEl = document.getElementById("historyList");
+    const toastMsg = document.getElementById("toastMsg");
+
+    const homeScreen = document.getElementById("homeScreen");
+    const sessionScreen = document.getElementById("sessionScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const modeBadge = document.getElementById("modeBadge");
+    const timerBadge = document.getElementById("timerBadge");
+    const progressText = document.getElementById("progressText");
+    const qNavStrip = document.getElementById("qNavStrip");
+    const currentTopicLabel = document.getElementById("currentTopicLabel");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const explanationBox = document.getElementById("explanationBox");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const submitExamBtn = document.getElementById("submitExamBtn");
+
+    let activeSession = null;
+    let timerInterval = null;
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.remove("hidden");
+      setTimeout(() => toastMsg.classList.add("hidden"), 4000);
+    }
+
+    function saveAll() {
+      localStorage.setItem(CHAPTERS_KEY, JSON.stringify(chaptersData));
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressData));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(examHistory));
+    }
+
+    function getChapterKey(subject, chapter) {
+      return `${subject}|||${chapter}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\\'");
+    }
+
+    function formatBilingual(val, isBlock = true) {
+      if (typeof val === "string") return escapeHtml(val);
+      const my = escapeHtml(val?.my || "");
+      const en = escapeHtml(val?.en || "");
+      if (langMode === "my") return my || en;
+      if (langMode === "en") return en || my;
+      if (my && en) {
+        return isBlock
+          ? `<div>${my}</div><span class="sub-lang">${en}</span>`
+          : `${my} (${en})`;
+      }
+      return my || en;
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        langMode = btn.dataset.lang;
+        if (!sessionScreen.classList.contains("hidden")) {
+          renderQuestion();
+        }
+      });
+    });
+
+    trackButtonsEl.querySelectorAll(".track-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        trackButtonsEl.querySelectorAll(".track-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTrack = btn.dataset.track;
+        syncSubjectsForTrack("ALL");
+      });
+    });
+
+    function showScreen(targetEl) {
+      [homeScreen, sessionScreen, resultScreen].forEach(el => el.classList.add("hidden"));
+      targetEl.classList.remove("hidden");
+    }
+
+    document.getElementById("jsonFileInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      let addedCount = 0;
+      const mappedSubjects = new Set();
+
+      for (const file of files) {
+        try {
+          const parsed = JSON.parse(await file.text());
+          const list = Array.isArray(parsed) ? parsed : [parsed];
+          for (const item of list) {
+            if (item && Array.isArray(item.questions)) {
+              const canonSubject = normalizeSubject(item.subject || file.name);
+              const chapName = item.chapter || file.name.replace(/\.json$/i, "");
+              const idx = chaptersData.findIndex(x => x.subject === canonSubject && x.chapter === chapName);
+              if (idx >= 0) {
+                chaptersData[idx] = { subject: canonSubject, chapter: chapName, questions: item.questions };
+              } else {
+                chaptersData.push({ subject: canonSubject, chapter: chapName, questions: item.questions });
+              }
+              addedCount++;
+              mappedSubjects.add(canonSubject);
+            }
+          }
+        } catch (err) {
+          alert(`JSON ဖိုင် ဖတ်မရပါ (${file.name})။`);
+        }
+      }
+
+      e.target.value = "";
+      if (addedCount > 0) {
+        saveAll();
+        const firstSub = [...mappedSubjects][0];
+        if (firstSub === "ဘောဂဗေဒ") {
+          currentTrack = "track2";
+          trackButtonsEl.querySelectorAll(".track-btn").forEach(b => b.classList.toggle("active", b.dataset.track === "track2"));
+        } else if (TRACKS.track1.subjects.includes(firstSub)) {
+          currentTrack = "track1";
+          trackButtonsEl.querySelectorAll(".track-btn").forEach(b => b.classList.toggle("active", b.dataset.track === "track1"));
+        }
+        syncSubjectsForTrack(firstSub || "ALL");
+        showToast(`"${[...mappedSubjects].join(", ")}" ဘာသာရပ်ထဲသို့ အခန်း ${addedCount} ခန်း ထည့်သွင်းပြီးပါပြီ။`);
+      }
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(chaptersData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "highschool-mcq-bank.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON ဖိုင် ထုတ်ယူပြီးပါပြီ။");
+    });
+
+    function syncSubjectsForTrack(preferredSubject = "ALL") {
+      const trackSubs = TRACKS[currentTrack].subjects;
+      subjectSelect.innerHTML =
+        `<option value="ALL">ဘာသာရပ်အားလုံး (${TRACKS[currentTrack].name})</option>` +
+        trackSubs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+      if (preferredSubject !== "ALL" && trackSubs.includes(preferredSubject)) {
+        subjectSelect.value = preferredSubject;
+      } else {
+        subjectSelect.value = "ALL";
+      }
+
+      populateChapters();
+    }
+
+    function populateChapters() {
+      const trackSubs = TRACKS[currentTrack].subjects;
+      const selSub = subjectSelect.value;
+      const validSubs = selSub === "ALL" ? trackSubs : [selSub];
+      const filtered = chaptersData.filter(c => validSubs.includes(c.subject));
+
+      chapterSelect.innerHTML =
+        `<option value="ALL">အခန်းအားလုံး (${filtered.length} ခန်း)</option>` +
+        filtered.map(c => `<option value="${escapeHtml(c.chapter)}">${escapeHtml(c.subject)} — ${escapeHtml(c.chapter)}</option>`).join("");
+
+      renderChapterCards();
+      renderHistory();
+    }
+
+    function renderChapterCards() {
+      const trackSubs = TRACKS[currentTrack].subjects;
+      const selSub = subjectSelect.value;
+      const selChap = chapterSelect.value;
+      const validSubs = selSub === "ALL" ? trackSubs : [selSub];
+
+      const filtered = chaptersData.filter(c => {
+        if (!validSubs.includes(c.subject)) return false;
+        if (selChap !== "ALL" && c.chapter !== selChap) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        chapterListEl.innerHTML = `<p class="chapter-meta">ဤဘာသာရပ်/အခန်းတွင် မေးခွန်းမထည့်ရသေးပါ။ "JSON Import" ခလုတ်ဖြင့် JSON ဖိုင် ထည့်သွင်းပါ။</p>`;
+        return;
+      }
+
+      chapterListEl.innerHTML = filtered.map(g => {
+        const qCount = Array.isArray(g.questions) ? g.questions.length : 0;
+        const key = getChapterKey(g.subject, g.chapter);
+        const rec = progressData[key];
+        const bestText = rec ? `အကောင်းဆုံး: ${rec.bestLabel}` : "စစ်ဆေးမှု မဖြေရသေးပါ";
+
+        let statusHtml = "";
+        if (qCount === 0) {
+          statusHtml = `<div class="status-alert empty">မေးခွန်းမထည့်ရသေးပါ (၀ ပုဒ်)</div>`;
+        } else if (qCount < 25) {
+          statusHtml = `<div class="status-alert">မေးခွန်း ${qCount} ပုဒ်သာ ရှိသေးသည် — ၂၅ ပုဒ် / ၅၀ ပုဒ် စစ်ဆေးမှု မပြည့်သေးပါ</div>`;
+        } else if (qCount < 50) {
+          statusHtml = `<div class="status-alert">မေးခွန်း ${qCount} ပုဒ် ရှိသည် — ၂၅ ပုဒ် ဖြေနိုင်ပြီး ၅၀ ပုဒ် စစ်ဆေးမှု မပြည့်သေးပါ</div>`;
+        }
+
+        return `
+          <div class="chapter-item">
+            <div>
+              <div class="chapter-subject">${TRACKS[currentTrack].name} • ${escapeHtml(g.subject)}</div>
+              <div class="chapter-title">${escapeHtml(g.chapter)}</div>
+              <div class="chapter-meta">မေးခွန်း ${qCount} ပုဒ် • ${bestText}</div>
+              ${statusHtml}
+            </div>
+            <div class="chapter-actions">
+              <button class="btn btn-soft" type="button" onclick="startChapterPractice('${escapeAttr(g.subject)}', '${escapeAttr(g.chapter)}')">
+                Practice
+              </button>
+              <div class="test-presets">
+                <button class="test-preset-btn" type="button" onclick="startChapterPresetTest('${escapeAttr(g.subject)}', '${escapeAttr(g.chapter)}', 25, 30)">
+                  ၂၅ ပုဒ် • ၃၀ မိနစ်
+                </button>
+                <button class="test-preset-btn" type="button" onclick="startChapterPresetTest('${escapeAttr(g.subject)}', '${escapeAttr(g.chapter)}', 50, 60)">
+                  ၅၀ ပုဒ် • ၆၀ မိနစ်
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startChapterPractice(subject, chapter) {
+      const found = chaptersData.find(c => c.subject === subject && c.chapter === chapter);
+      const qCount = found && Array.isArray(found.questions) ? found.questions.length : 0;
+      if (qCount === 0) {
+        alert(`"${subject} — ${chapter}" အတွက် မေးခွန်းမထည့်ရသေးပါ။ JSON ဖိုင် ထည့်သွင်းပြီးမှ ဖြေဆိုနိုင်ပါမည်။`);
+        return;
+      }
+      beginSession({
+        mode: "practice",
+        label: "Practice Mode",
+        title: `${subject} — ${chapter}`,
+        chapterKey: getChapterKey(subject, chapter),
+        questions: found.questions,
+        timed: false,
+        seconds: 0
+      });
+    }
+
+    function startChapterPresetTest(subject, chapter, targetCount, mins) {
+      const found = chaptersData.find(c => c.subject === subject && c.chapter === chapter);
+      const qCount = found && Array.isArray(found.questions) ? found.questions.length : 0;
+
+      if (qCount === 0) {
+        alert(`"${subject} — ${chapter}" အတွက် မေးခွန်းမထည့်ရသေးပါ။ မေးခွန်းမထည့်ရသေးသဖြင့် ဖြေလို့မရပါ။`);
+        return;
+      }
+
+      if (qCount < targetCount) {
+        alert(
+          `"${subject} — ${chapter}" တွင် မေးခွန်း ${qCount} ပုဒ်သာ ရှိသေးသဖြင့် ${targetCount} ပုဒ် မပြည့်သေးပါ။\nမေးခွန်းအရေအတွက် မပြည့်သေးသဖြင့် ဖြေလို့မရပါ။`
+        );
+        return;
+      }
+
+      const qs = shuffleArray(found.questions).slice(0, targetCount);
+      beginSession({
+        mode: "test",
+        label: `အခန်းဆုံးစစ်ဆေးမှု (${targetCount} ပုဒ် • ${mins} မိနစ်)`,
+        title: `${subject} — ${chapter}`,
+        chapterKey: getChapterKey(subject, chapter),
+        questions: qs,
+        timed: true,
+        seconds: mins * 60
+      });
+    }
+
+    function beginSession(cfg) {
+      clearInterval(timerInterval);
+      activeSession = {
+        mode: cfg.mode,
+        label: cfg.label,
+        title: cfg.title,
+        chapterKey: cfg.chapterKey,
+        questions: cfg.questions,
+        currentIndex: 0,
+        userAnswers: Array(cfg.questions.length).fill(null),
+        timed: cfg.timed,
+        secondsLeft: cfg.seconds
+      };
+
+      showScreen(sessionScreen);
+      modeBadge.textContent = cfg.label;
+      modeBadge.className = cfg.mode === "test" ? "badge badge-accent" : "badge";
+
+      if (cfg.mode === "test") {
+        qNavStrip.classList.remove("hidden");
+        submitExamBtn.classList.remove("hidden");
+      } else {
+        qNavStrip.classList.add("hidden");
+        submitExamBtn.classList.add("hidden");
+      }
+
+      if (cfg.timed) {
+        timerBadge.classList.remove("hidden");
+        renderTimer();
+        timerInterval = setInterval(() => {
+          activeSession.secondsLeft--;
+          renderTimer();
+          if (activeSession.secondsLeft <= 0) {
+            clearInterval(timerInterval);
+            finishTest();
+          }
+        }, 1000);
+      } else {
+        timerBadge.classList.add("hidden");
+      }
+
+      renderQuestion();
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(Math.max(0, activeSession.secondsLeft) / 60)).padStart(2, "0");
+      const s = String(Math.max(0, activeSession.secondsLeft) % 60).padStart(2, "0");
+      timerBadge.textContent = `${m}:${s}`;
+    }
+
+    function renderNavStrip() {
+      if (activeSession.mode !== "test") return;
+      qNavStrip.innerHTML = activeSession.questions.map((_, i) => {
+        let cls = "q-dot";
+        if (i === activeSession.currentIndex) cls += " current";
+        else if (activeSession.userAnswers[i] !== null) cls += " answered";
+        return `<button type="button" class="${cls}" onclick="jumpQuestion(${i})">${i + 1}</button>`;
+      }).join("");
+    }
+
+    function jumpQuestion(idx) {
+      activeSession.currentIndex = idx;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const { questions, currentIndex, mode, userAnswers, title } = activeSession;
+      const q = questions[currentIndex];
+      const selected = userAnswers[currentIndex];
+
+      renderNavStrip();
+      progressText.textContent = `မေးခွန်း ${currentIndex + 1} / ${questions.length}`;
+      currentTopicLabel.textContent = title;
+      questionText.innerHTML = formatBilingual(q.question, true);
+
+      optionsContainer.innerHTML = q.options.map((opt, idx) => {
+        let cls = "option-btn";
+        if (mode === "practice" && selected !== null) {
+          if (idx === q.answer) cls += " correct";
+          else if (idx === selected) cls += " wrong";
+        } else if (selected === idx) {
+          cls += " selected";
+        }
+        const disabled = mode === "practice" && selected !== null ? "disabled" : "";
+        return `<button class="${cls}" type="button" ${disabled} onclick="selectOption(${idx})">${formatBilingual(opt, false)}</button>`;
+      }).join("");
+
+      if (mode === "practice" && selected !== null) {
+        const right = selected === q.answer;
+        explanationBox.classList.remove("hidden");
+        explanationBox.innerHTML = `
+          <div style="font-weight:700; margin-bottom:4px;">${right ? "အဖြေမှန်ပါသည်" : "အဖြေမှားနေပါသည်"}</div>
+          ${formatBilingual(q.explanation, true)}
+        `;
+      } else {
+        explanationBox.classList.add("hidden");
+        explanationBox.innerHTML = "";
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.textContent = currentIndex === questions.length - 1
+        ? (mode === "practice" ? "ပြီးဆုံးရန်" : "ရလဒ်ကြည့်ရန်")
+        : "နောက်မေးခွန်း";
+    }
+
+    function selectOption(idx) {
+      activeSession.userAnswers[activeSession.currentIndex] = idx;
+      renderQuestion();
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (activeSession.currentIndex > 0) {
+        activeSession.currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (activeSession.currentIndex < activeSession.questions.length - 1) {
+        activeSession.currentIndex++;
+        renderQuestion();
+      } else if (activeSession.mode === "practice") {
+        syncSubjectsForTrack(subjectSelect.value || "ALL");
+        showScreen(homeScreen);
+      } else {
+        finishTest();
+      }
+    });
+
+    submitExamBtn.addEventListener("click", finishTest);
+
+    function finishTest() {
+      clearInterval(timerInterval);
+      const { questions, userAnswers, label, title, chapterKey } = activeSession;
+      let correct = 0;
+
+      const reviewHtml = questions.map((q, i) => {
+        const chosen = userAnswers[i];
+        const isCorrect = chosen === q.answer;
+        if (isCorrect) correct++;
+
+        const chosenText = chosen !== null ? formatBilingual(q.options[chosen], false) : "မဖြေရသေးပါ";
+        const correctText = formatBilingual(q.options[q.answer], false);
+
+        return `
+          <div class="review-item ${isCorrect ? "is-correct" : "is-wrong"}">
+            <div style="font-weight:700;">${i + 1}. ${formatBilingual(q.question, false)}</div>
+            <div class="chapter-meta" style="margin-top:6px;">သင့်အဖြေ: ${chosenText}<br/>အဖြေမှန်: ${correctText}</div>
+            <div style="margin-top:6px; font-size:0.88rem;">${formatBilingual(q.explanation, true)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const totalMarks = questions.length;
+      const pct = Math.round((correct / totalMarks) * 100);
+      const scoreLabel = `${correct} / ${totalMarks} မှတ် (${pct}%)`;
+
+      if (chapterKey) {
+        const prevPct = progressData[chapterKey]?.bestPct ?? -1;
+        if (pct > prevPct) {
+          progressData[chapterKey] = { bestPct: pct, bestLabel: scoreLabel };
+        }
+      }
+
+      examHistory.unshift({
+        id: Date.now(),
+        modeLabel: label,
+        title,
+        score: scoreLabel,
+        date: new Date().toLocaleString("my-MM")
+      });
+      examHistory = examHistory.slice(0, 20);
+      saveAll();
+
+      document.getElementById("resultModeBadge").textContent = label;
+      document.getElementById("scoreText").textContent = scoreLabel;
+      document.getElementById("resultSubText").textContent = title;
+      document.getElementById("reviewContainer").innerHTML = reviewHtml;
+
+      showScreen(resultScreen);
+    }
+
+    function renderHistory() {
+      if (!examHistory.length) {
+        historyListEl.innerHTML = `<p class="chapter-meta">အခန်းဆုံးစစ်ဆေးမှု မှတ်တမ်း မရှိသေးပါ။</p>`;
+        return;
+      }
+      historyListEl.innerHTML = examHistory.map(h => `
+        <div class="history-row">
+          <div>
+            <strong>${escapeHtml(h.modeLabel)}</strong> — ${escapeHtml(h.title)}
+            <div class="chapter-meta" style="margin:0;">${escapeHtml(h.date)}</div>
+          </div>
+          <span class="badge">${escapeHtml(h.score)}</span>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      examHistory = [];
+      progressData = {};
+      saveAll();
+      renderHistory();
+      renderChapterCards();
+      showToast("မှတ်တမ်းများ ရှင်းလင်းပြီးပါပြီ။");
+    });
+
+    document.getElementById("exitSessionBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      syncSubjectsForTrack(subjectSelect.value || "ALL");
+      showScreen(homeScreen);
+    });
+
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      syncSubjectsForTrack(subjectSelect.value || "ALL");
+      showScreen(homeScreen);
+    });
+
+    subjectSelect.addEventListener("change", populateChapters);
+    chapterSelect.addEventListener("change", renderChapterCards);
+
+    syncSubjectsForTrack("ALL");
+  </script>
+</body>
+</html>
