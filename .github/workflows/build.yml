@@ -27,7 +27,7 @@ jobs:
       - name: Check HTML source
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
 
           if [ ! -s index.html ]; then
             echo "::error::index.html မတွေ့ပါ။"
@@ -49,23 +49,49 @@ jobs:
           java-version: '17'
           java-package: jdk
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
+      - name: Configure Android SDK
         shell: bash
         run: |
-          set -e
-          yes | sdkmanager --licenses || true
-          sdkmanager \
+          set -euo pipefail
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "::error::Android SDK directory မတွေ့ပါ: $SDK_ROOT"
+            exit 1
+          fi
+
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" \
+            -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::Android SDK sdkmanager မတွေ့ပါ။"
+            exit 1
+          fi
+
+          echo "SDK Manager: $SDKMANAGER"
+
+          yes | "$SDKMANAGER" \
+            --sdk_root="$SDK_ROOT" \
+            --licenses || true
+
+          "$SDKMANAGER" \
+            --sdk_root="$SDK_ROOT" \
+            --install \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
+          echo "Android SDK packages installed successfully."
+
       - name: Create Android WebView project
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
 
           mkdir -p app/src/main/assets
           mkdir -p app/src/main/java/com/cfbs/highschoolmcq
@@ -251,10 +277,9 @@ jobs:
 
                           filePathCallback = callback;
 
-                          Intent intent;
-
                           try {
-                              intent = params.createIntent();
+                              Intent intent = params.createIntent();
+
                               startActivityForResult(
                                   intent,
                                   FILE_CHOOSER_REQUEST
@@ -352,12 +377,15 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle --no-daemon assembleDebug
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle --no-daemon assembleDebug
 
       - name: Verify APK
         shell: bash
         run: |
-          set -e
+          set -euo pipefail
 
           APK="app/build/outputs/apk/debug/app-debug.apk"
 
